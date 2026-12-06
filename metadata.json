@@ -1,0 +1,6 @@
+{
+  "name": "StreamVault Live",
+  "description": "Free live TV by country powered by iptv-org community playlists, with Room offline caching, favourites, Media3 HLS playback, and AdMob.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
