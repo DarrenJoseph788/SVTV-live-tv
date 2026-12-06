@@ -21,6 +21,25 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Prepare debug keystore
+        run: |
+          if [ -f debug.keystore.base64 ] && [ ! -f debug.keystore ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Configure AdMob secrets if set
+        env:
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER_AD_UNIT_ID: ${{ secrets.ADMOB_BANNER_AD_UNIT_ID }}
+          ADMOB_INTERSTITIAL_AD_UNIT_ID: ${{ secrets.ADMOB_INTERSTITIAL_AD_UNIT_ID }}
+        run: |
+          : > .env
+          if [ -n "$ADMOB_APP_ID" ]; then echo "ADMOB_APP_ID=$ADMOB_APP_ID" >> .env; fi
+          if [ -n "$ADMOB_BANNER_AD_UNIT_ID" ]; then echo "ADMOB_BANNER_AD_UNIT_ID=$ADMOB_BANNER_AD_UNIT_ID" >> .env; fi
+          if [ -n "$ADMOB_INTERSTITIAL_AD_UNIT_ID" ]; then echo "ADMOB_INTERSTITIAL_AD_UNIT_ID=$ADMOB_INTERSTITIAL_AD_UNIT_ID" >> .env; fi
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
